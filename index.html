@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HyprCraft - BoxPvP Sunucusu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Custom Gradient Animation */
+        @keyframes gradient-xy {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+        
+        .animate-gradient {
+            background-size: 200% 200%;
+            animation: gradient-xy 15s ease infinite;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Text Glow */
+        .text-glow {
+            text-shadow: 0 0 20px rgba(167, 139, 250, 0.5);
+        }
+        
+        /* Button Hover Scale */
+        .btn-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Logo Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(139, 92, 246, 0.5)); }
+            50% { filter: drop-shadow(0 0 40px rgba(139, 92, 246, 0.8)); }
+        }
+
+        .logo-float {
+            animation: float 6s ease-in-out infinite, pulse-glow 3s ease-in-out infinite;
+        }
+
+        /* Particle Animation */
+        @keyframes particle-float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(139, 92, 246, 0.6);
+            border-radius: 50%;
+            animation: particle-float 15s linear infinite;
+        }
+
+        /* Button Shine Effect */
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.5s;
+        }
+        
+        .btn-shine:hover::after {
+            left: 100%;
+            transition: 0.5s;
+        }
+
+        /* Typing Animation */
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        .typing-effect {
+            overflow: hidden;
+            border-right: 3px solid rgba(139, 92, 246, 0.8);
+            white-space: nowrap;
+            animation: typing 3s steps(40, end), blink 0.75s step-end infinite;
+        }
+
+        /* Fade In Up Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        .delay-400 { animation-delay: 0.4s; }
+        .delay-500 { animation-delay: 0.5s; }
+
+        /* Gradient Text Animation */
+        @keyframes gradient-text {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .animate-gradient-text {
+            background-size: 200% auto;
+            animation: gradient-text 3s linear infinite;
+        }
+
+        /* Bounce Animation */
+        @keyframes bounce-soft {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .bounce-soft {
+            animation: bounce-soft 2s ease-in-out infinite;
+        }
+
+        /* Rotate Animation */
+        @keyframes slow-rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .slow-rotate {
+            animation: slow-rotate 20s linear infinite;
+        }
+
+        /* Scale Pulse */
+        @keyframes scale-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .scale-pulse {
+            animation: scale-pulse 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 animate-gradient text-white overflow-x-hidden selection:bg-purple-500 selection:text-white">
+
+    <!-- Particle System -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 20%; animation-delay: 2s;"></div>
+        <div class="particle" style="left: 30%; animation-delay: 4s;"></div>
+        <div class="particle" style="left: 40%; animation-delay: 1s;"></div>
+        <div class="particle" style="left: 50%; animation-delay: 3s;"></div>
+        <div class="particle" style="left: 60%; animation-delay: 5s;"></div>
+        <div class="particle" style="left: 70%; animation-delay: 2.5s;"></div>
+        <div class="particle" style="left: 80%; animation-delay: 4.5s;"></div>
+        <div class="particle" style="left: 90%; animation-delay: 1.5s;"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="relative min-h-screen flex flex-col items-center justify-center p-4 z-10">
+        
+        <!-- Decorative Background Elements -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+            <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl slow-rotate"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl slow-rotate" style="animation-direction: reverse;"></div>
+        </div>
+
+        <!-- Content Wrapper -->
+        <div class="relative z-10 w-full max-w-4xl flex flex-col items-center gap-8">
+            
+            <!-- Logo Section with Animation -->
+            <div class="text-center mb-4 fade-in-up">
+                <div class="logo-float mb-6">
+                    <svg class="w-32 h-32 mx-auto" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#60a5fa;stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:#a78bfa;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#c084fc;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Outer Hexagon -->
+                        <path d="M50 5 L90 25 L90 75 L50 95 L10 75 L10 25 Z" stroke="url(#logoGradient)" stroke-width="3" fill="rgba(139, 92, 246, 0.1)"/>
+                        <!-- Inner Cube -->
+                        <path d="M50 25 L75 37.5 L75 62.5 L50 75 L25 62.5 L25 37.5 Z" fill="url(#logoGradient)" opacity="0.8"/>
+                        <path d="M50 25 L50 50 L25 37.5" stroke="rgba(255,255,255,0.5)" stroke-width="2" fill="none"/>
+                        <path d="M50 50 L75 37.5" stroke="rgba(255,255,255,0.5)" stroke-width="2" fill="none"/>
+                        <path d="M50 50 L50 75" stroke="rgba(255,255,255,0.5)" stroke-width="2" fill="none"/>
+                        <!-- Lightning Bolt -->
+                        <path d="M45 35 L55 35 L48 50 L58 50 L42 70 L46 55 L38 55 Z" fill="white"/>
+                    </svg>
+                </div>
+                <h1 class="text-6xl md:text-8xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-indigo-400 text-glow mb-2 animate-gradient-text">
+                    HYPR<span class="text-white">CRAFT</span>
+                </h1>
+                <p class="text-blue-200/80 text-lg tracking-widest uppercase typing-effect mx-auto" style="width: fit-content;">Gelişmiş BoxPvP Deneyimi</p>
+            </div>
+
+            <!-- Navigation Buttons Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl">
+                
+                <!-- Hakkımızda Button -->
+                <button onclick="openAbout()" class="group relative px-8 py-6 rounded-2xl glass overflow-hidden btn-hover btn-shine fade-in-up delay-100 scale-pulse" style="animation-duration: 3s;">
+                    <div class="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div class="flex items-center justify-center gap-3">
+                        <svg class="w-6 h-6 text-blue-300 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span class="relative text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-300 to-purple-300 group-hover:from-white group-hover:to-white transition-all">
+                            Hakkımızda
+                        </span>
+                    </div>
+                </button>
+
+                <!-- Kurucu Button -->
+                <button onclick="openFounder()" class="group relative px-8 py-6 rounded-2xl glass overflow-hidden btn-hover btn-shine fade-in-up delay-200 scale-pulse" style="animation-duration: 3s; animation-delay: 0.5s;">
+                    <div class="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div class="flex items-center justify-center gap-3">
+                        <svg class="w-6 h-6 text-purple-300 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        <span class="relative text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-300 to-purple-300 group-hover:from-white group-hover:to-white transition-all">
+                            Kurucu
+                        </span>
+                    </div>
+                </button>
+
+                <!-- İstatistikler Button -->
+                <button onclick="openStats()" class="group relative px-8 py-6 rounded-2xl glass overflow-hidden btn-hover btn-shine fade-in-up delay-300 scale-pulse" style="animation-duration: 3s; animation-delay: 1s;">
+                    <div class="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div class="flex items-center justify-center gap-3">
+                        <svg class="w-6 h-6 text-indigo-300 group-hover:bounce-soft" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        <span class="relative text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-300 to-purple-300 group-hover:from-white group-hover:to-white transition-all">
+                            İstatistikler
+                        </span>
+                    </div>
+                </button>
+
+                <!-- Discord Button -->
+                <button onclick="openDiscord()" class="group relative px-8 py-6 rounded-2xl glass overflow-hidden btn-hover btn-shine fade-in-up delay-400 scale-pulse" style="animation-duration: 3s; animation-delay: 1.5s;">
+                    <div class="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div class="flex items-center justify-center gap-3">
+                        <svg class="w-6 h-6 text-blue-400 group-hover:rotate-12 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028 14.09 14.09 0 001.226-1.994.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                        </svg>
+                        <span class="relative text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-300 to-purple-300 group-hover:from-white group-hover:to-white transition-all">
+                            Discord Sunucumuz
+                        </span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Server IP Display with Animation -->
+            <div class="mt-8 glass px-6 py-3 rounded-full flex items-center gap-3 cursor-pointer hover:bg-white/10 transition-all duration-300 hover:scale-110 fade-in-up delay-500 bounce-soft" onclick="copyIP()">
+                <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                <span class="text-blue-100 font-mono text-sm md:text-base">hyprcraft.mcsh.io</span>
+                <span class="text-xs text-blue-300/60 border-l border-white/20 pl-3">Tıkla & Kopyala</span>
+                <svg class="w-4 h-4 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+
+            <!-- Small Logo in Corner -->
+            <div class="fixed bottom-4 right-4 opacity-50 hover:opacity-100 transition-opacity">
+                <svg class="w-12 h-12 slow-rotate" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="cornerLogoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#60a5fa;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#a78bfa;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M50 5 L90 25 L90 75 L50 95 L10 75 L10 25 Z" stroke="url(#cornerLogoGradient)" stroke-width="2" fill="rgba(139, 92, 246, 0.2)"/>
+                    <path d="M50 25 L75 37.5 L75 62.5 L50 75 L25 62.5 L25 37.5 Z" fill="url(#cornerLogoGradient)" opacity="0.6"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Hakkımızda Popup
+        function openAbout() {
+            const aboutWindow = window.open("", "_blank", "width=800,height=600,scrollbars=yes,resizable=yes");
+            
+            const content = `
+                <!DOCTYPE html>
+                <html lang="tr">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>HyprCraft - Hakkımızda</title>
+                    <script src="https://cdn.tailwindcss.com"><\/script>
+                    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+                    <style>
+                        body { font-family: 'Inter', sans-serif; }
+                        .animate-gradient {
+                            background-size: 200% 200%;
+                            animation: gradient-xy 15s ease infinite;
+                        }
+                        @keyframes gradient-xy {
+                            0%, 100% { background-position: 0% 50%; }
+                            50% { background-position: 100% 50%; }
+                        }
+                        @keyframes fadeInUp {
+                            from { opacity: 0; transform: translateY(30px); }
+                            to { opacity: 1; transform: translateY(0); }
+                        }
+                        .fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
+                        @keyframes float {
+                            0%, 100% { transform: translateY(0px); }
+                            50% { transform: translateY(-10px); }
+                        }
+                        .logo-float { animation: float 3s ease-in-out infinite; }
+                    </style>
+                </head>
+                <body class="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 animate-gradient text-white p-8 flex items-center justify-center">
+                    <div class="max-w-2xl w-full bg-white/5 backdrop-blur-lg border border-white/10 rounded-3xl p-8 md:p-12 shadow-2xl fade-in-up">
+                        <div class="flex justify-center mb-6 logo-float">
+                            <svg class="w-20 h-20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#60a5fa;stop-opacity:1" />
+                                        <stop offset="50%" style="stop-color:#a78bfa;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#c084fc;stop-opacity:1" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M50 5 L90 25 L90 75 L50 95 L10 75 L10 25 Z" stroke="url(#logoGradient)" stroke-width="3" fill="rgba(139, 92, 246, 0.1)"/>
+                                <path d="M50 25 L75 37.5 L75 62.5 L50 75 L25 62.5 L25 37.5 Z" fill="url(#logoGradient)" opacity="0.8"/>
+                                <path d="M50 25 L50 50 L25 37.5" stroke="rgba(255,255,255,0.5)" stroke-width="2" fill="none"/>
+                                <path d="M50 50 L75 37.5" stroke="rgba(255,255,255,0.5)" stroke-width="2" fill="none"/>
+                                <path d="M50 50 L50 75" stroke="rgba(255,255,255,0.5)" stroke-width="2" fill="none"/>
+                                <path d="M45 35 L55 35 L48 50 L58 50 L42 70 L46 55 L38 55 Z" fill="white"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-4xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400 text-center">Hakkımızda</h2>
+                        <div class="space-y-4 text-lg leading-relaxed text-gray-200">
+                            <p class="hover:text-white transition-colors"><strong class="text-purple-300">HyprCraft</strong> Gelişmiş Yeni Nesil Güzel Ve Şık Bir Boxpvp Sunucusudur.</p>
+                            <p class="hover:text-white transition-colors">Yetkililerimiz Saygılı Ve Edepli Kişilerdir.</p>
+                            <p class="hover:text-white transition-colors">Güvenlik Sistemlerimiz Gibi Şeyler Sizi Sizden Alıcak.</p>
+                            <div class="mt-8 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl hover:scale-105 transition-transform">
+                                <p class="font-semibold text-blue-300">Sürüm: 1.20.1 / 1.21.8</p>
+                                <p class="text-sm text-blue-200/70 mt-1">Bu sürümlerle sunucuya bekleniyorsunuz!</p>
+                            </div>
+                            <p class="text-2xl font-bold text-center mt-8 text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-purple-300 animate-pulse">İyi Eğlenceler!</p>
+                        </div>
+                        <div class="mt-6 text-center">
+                            <p class="text-sm text-gray-400">IP: hyprcraft.mcsh.io</p>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            aboutWindow.document.write(content);
+            aboutWindow.document.close();
+        }
+
+        // Kurucu Popup
+        function openFounder() {
+            const founderWindow = window.open("", "_blank", "width=800,height=600,scrollbars=yes,resizable=yes");
+            
+            const content = `
+                <!DOCTYPE html>
+                <html lang="tr">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>HyprCraft - Kurucu</title>
+                    <script src="https://cdn.tailwindcss.com"><\/script>
+                    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+                    <style>
+                        body { font-family: 'Inter', sans-serif; }
+                        .text-gradient-red {
+                            background: linear-gradient(to right, #ef4444, #ffffff);
+                            -webkit-background-clip: text;
+                            -webkit-text-fill-color: transparent;
+                        }
+                        @keyframes fadeInUp {
+                            from { opacity: 0; transform: translateY(30px); }
+                            to { opacity: 1; transform: translateY(0); }
+                        }
+                        .fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
+                        @keyframes pulse-border {
+                            0%, 100% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.3); }
+                            50% { box-shadow: 0 0 40px rgba(239, 68, 68, 0.6); }
+                        }
+                        .pulse-border { animation: pulse-border 2s ease-in-out infinite; }
+                    </style>
+                </head>
+                <body class="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 text-white flex items-center justify-center">
+                    <div class="text-center p-12 fade-in-up">
+                        <div class="mb-8 inline-block p-6 rounded-full bg-white/5 border border-white/10 shadow-2xl pulse-border">
+                            <svg class="w-24 h-24 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-2xl text-gray-400 mb-2 uppercase tracking-widest">Sunucu Kurucusu</h2>
+                        <h1 class="text-6xl md:text-7xl font-black text-gradient-red mb-8 hover:scale-110 transition-transform cursor-default">
+                            nursultan_baby
+                        </h1>
+                        <div class="h-1 w-32 bg-gradient-to-r from-red-500 to-white mx-auto rounded-full mb-8"></div>
+                        <div class="flex justify-center">
+                            <svg class="w-16 h-16 opacity-50" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#60a5fa;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#a78bfa;stop-opacity:1" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M50 5 L90 25 L90 75 L50 95 L10 75 L10 25 Z" stroke="url(#logoGradient)" stroke-width="2" fill="none"/>
+                            </svg>
+                        </div>
+                        <p class="mt-4 text-sm text-gray-400">IP: hyprcraft.mcsh.io</p>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            founderWindow.document.write(content);
+            founderWindow.document.close();
+        }
+
+        // İstatistikler Popup
+        function openStats() {
+            const statsWindow = window.open("", "_blank", "width=800,height=600,scrollbars=yes,resizable=yes");
+            
+            const content = `
+                <!DOCTYPE html>
+                <html lang="tr">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>HyprCraft - İstatistikler</title>
+                    <script src="https://cdn.tailwindcss.com"><\/script>
+                    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+                    <style>
+                        body { font-family: 'Inter', sans-serif; }
+                        .text-gradient-blue {
+                            background: linear-gradient(to right, #60a5fa, #a78bfa);
+                            -webkit-background-clip: text;
+                            -webkit-text-fill-color: transparent;
+                        }
+                        @keyframes fadeInUp {
+                            from { opacity: 0; transform: translateY(30px); }
+                            to { opacity: 1; transform: translateY(0); }
+                        }
+                        .fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
+                        @keyframes countUp {
+                            from { opacity: 0; transform: scale(0.5); }
+                            to { opacity: 1; transform: scale(1); }
+                        }
+                        .count-up { animation: countUp 1s ease-out forwards; }
+                        @keyframes float {
+                            0%, 100% { transform: translateY(0px); }
+                            50% { transform: translateY(-10px); }
+                        }
+                        .float-anim { animation: float 3s ease-in-out infinite; }
+                    </style>
+                </head>
+                <body class="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 text-white flex items-center justify-center p-4">
+                    <div class="max-w-3xl w-full">
+                        <div class="flex justify-center mb-8 float-anim">
+                            <svg class="w-24 h-24" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#60a5fa;stop-opacity:1" />
+                                        <stop offset="50%" style="stop-color:#a78bfa;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#c084fc;stop-opacity:1" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M50 5 L90 25 L90 75 L50 95 L10 75 L10 25 Z" stroke="url(#logoGradient)" stroke-width="3" fill="rgba(139, 92, 246, 0.1)"/>
+                                <path d="M50 25 L75 37.5 L75 62.5 L50 75 L25 62.5 L25 37.5 Z" fill="url(#logoGradient)" opacity="0.8"/>
+                                <path d="M45 35 L55 35 L48 50 L58 50 L42 70 L46 55 L38 55 Z" fill="white"/>
+                            </svg>
+                        </div>
+                        <div class="grid gap-6">
+                            <div class="bg-white/5 backdrop-blur border border-white/10 rounded-3xl p-8 text-center transform hover:scale-105 transition-transform duration-300 fade-in-up count-up">
+                                <p class="text-gray-400 text-lg mb-2">Aktif Oyuncu</p>
+                                <h2 class="text-7xl font-black text-gradient-blue mb-2 animate-pulse">+200</h2>
+                                <p class="text-blue-300/60">Geçik Oyuncu!</p>
+                            </div>
+                            
+                            <div class="bg-white/5 backdrop-blur border border-white/10 rounded-3xl p-8 text-center fade-in-up" style="animation-delay: 0.2s;">
+                                <p class="text-gray-400 text-lg mb-4">Free Host Sunucumuz İle</p>
+                                <h3 class="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-purple-300 hover:scale-105 transition-transform">
+                                    En İyi Sunucumuza Sende Bekleniyorsun
+                                </h3>
+                            </div>
+                        </div>
+                        <div class="mt-8 text-center">
+                            <p class="text-sm text-gray-400">IP: hyprcraft.mcsh.io</p>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            statsWindow.document.write(content);
+            statsWindow.document.close();
+        }
+
+        // Discord Redirect
+        function openDiscord() {
+            window.open("https://discord.gg/CZru49EXW3", "_blank");
+        }
+
+        // Copy IP Function
+        function copyIP() {
+            navigator.clipboard.writeText("hyprcraft.mcsh.io").then(() => {
+                // Create a custom notification
+                const notification = document.createElement('div');
+                notification.className = 'fixed top-4 right-4 bg-green-500/90 text-white px-6 py-3 rounded-lg shadow-lg z-50 fade-in-up';
+                notification.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span>IP kopyalandı: hyprcraft.mcsh.io</span>
+                    </div>
+                `;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    notification.style.transition = 'opacity 0.5s';
+                    setTimeout(() => notification.remove(), 500);
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
